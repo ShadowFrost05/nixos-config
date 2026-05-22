@@ -74,6 +74,7 @@
       micro
       git
       discord
+      kdePackages.sddm-kcm
     ];
   };
 
