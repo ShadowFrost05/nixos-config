@@ -23,11 +23,12 @@
 
   environment.shellAliases = {
     conf = "sudo nano /etc/nixos/configuration.nix";
+    catconf = "sudo cat /etc/nixos/configuration.nix";
     flake = "sudo nano /etc/nixos/flake.nix";
+    catflake = "sudo cat /etc/nixos/flake.nix";
     rebuild = "sudo nixos-rebuild switch --flake /etc/nixos/.";
     flake-update = "cd /etc/nixos && sudo nix flake update";
-    clean = "sudo nix-collect-garbage -d";
-    sync = "cd /etc/nixos && sudo git add . && sudo git commit -m 'System update' && sudo git push";
+    cleanup = "sudo nix-collect-garbage -d";    
     ll = "ls -l";
   };
 
@@ -82,6 +83,26 @@
     enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
+  };
+
+  #SCRIPTS
+  # Создаем скрипт в системном пути
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "sync-nixos" ''
+      cd /etc/nixos || exit
+      if [ -n "$(git status --porcelain)" ]; then
+          sudo git add .
+          sudo git commit -m "System update $(date +'%Y-%m-%d %H:%M:%S')"
+          sudo git push
+      else
+          echo "Все чисто, пушить нечего!"
+      fi
+    '')
+  ];
+
+  # Создаем алиас для fish (и для bash тоже)
+  programs.fish.shellAliases = {
+    sync = "sync-nixos";
   };
 
   # NIX SETTINGS
